@@ -25,7 +25,7 @@ const STATIC_PLAYGROUND: Playground = {
 };
 
 const RHYTHM_PLAYGROUND: Playground = {
-  code: '(d1 (euclid 5 8 bar))',
+  code: '(d1 (euclid 8 5 bar))',
   annotation: 'Euclidean rhythm — 5 pulses over 8 steps.',
   signals: [
     {
@@ -148,7 +148,7 @@ export const LiveProbeMultiOutput: Story = {
   render: () => (
     <div style={{ width: '480px', padding: '16px', background: '#0b1220' }}>
       <LiveProbe
-        code="(a1 (sine 1)) (a2 (tri 2)) (d1 (euclid 5 8 bar))"
+        code="(a1 (sine 1)) (a2 (tri 2)) (d1 (euclid 8 5 bar))"
         outputs={['a1', 'a2', 'd1']}
         fallbackSignals={[
           { label: 'a1', channel: 'a1', fn: (p) => 0.5 + 0.45 * Math.sin(p * Math.PI * 2) },

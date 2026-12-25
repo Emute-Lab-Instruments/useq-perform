@@ -193,7 +193,7 @@ export const chapter5: Chapter = {
             {
               name: "euclid",
               signature:
-                "(euclid k n phasor) | (euclid k n offset pw phasor)",
+                "(euclid n k phasor) | (euclid n k pw rotation phasor)",
               description:
                 "Euclidean rhythm: k hits in n steps, optional offset and pulse width",
             },

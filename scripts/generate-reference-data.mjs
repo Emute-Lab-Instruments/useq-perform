@@ -79,19 +79,19 @@ const REFERENCE_OVERRIDES = {
     examples: ["(blfo 2)", "(blfo/tri 0.5)"],
   },
   euclid: {
-    description: "Euclidean rhythm generator with hits first and the driving phasor last.",
+    description: "Euclidean rhythm generator: total steps first, then hits, with the driving phasor last.",
     parameters: [
-      { name: "hits", description: "Active hits distributed through the pattern", range: "integer >= 0" },
       { name: "total", description: "Total steps in the pattern", range: "integer > 0" },
+      { name: "hits", description: "Active hits distributed through the pattern", range: "integer >= 0" },
       { name: "pulse-width", description: "Optional width of each hit", range: "0-1", optional: true },
-      { name: "rotation", description: "Optional right rotation in steps", range: "integer", optional: true },
-      { name: "phasor", description: "Driving phasor; always the final argument", range: "0-1" },
+      { name: "rotation", description: "Optional right rotation in whole steps, wrapping around the pattern", range: "integer", optional: true },
+      { name: "phasor", description: "Driving phasor; always the final argument, wrapped into 0-1", range: "any" },
     ],
-    examples: ["(euclid 3 8 bar)", "(euclid 3 8 0.3 2 bar)"],
+    examples: ["(euclid 8 3 bar)", "(euclid 8 3 0.3 2 bar)"],
   },
   eu: {
-    description: "Short spelling of euclid, with the same hits-first, phasor-last signature.",
-    examples: ["(eu 3 8 bar)", "(eu 3 8 0.3 2 bar)"],
+    description: "Short spelling of euclid, with the same steps-first, phasor-last signature.",
+    examples: ["(eu 8 3 bar)", "(eu 8 3 0.3 2 bar)"],
   },
 };
 

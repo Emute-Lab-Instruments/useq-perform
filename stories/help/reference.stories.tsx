@@ -45,7 +45,7 @@ const SAMPLE_ENTRIES: ReferenceEntry[] = [
       { name: 'steps',  description: 'Total step count' },
       { name: 'phase',  description: 'Time-base (e.g. bar)' },
     ],
-    examples: ['(d1 (euclid 5 8 bar))'],
+    examples: ['(d1 (euclid 8 5 bar))'],
     meta: { introduced: v('1.1.0'), changed: v('1.2.0') },
   },
   {

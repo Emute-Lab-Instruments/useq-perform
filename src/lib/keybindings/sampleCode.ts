@@ -14,5 +14,5 @@ export const SAMPLE_CODE = `(do
 
   ;; gate outs
   (d1 (sqr beat))
-  (d2 (euclid 7 16 bar))
+  (d2 (euclid 16 7 bar))
   (d3 (gates [1 0 1 1 0 1 0 1] 0.3 bar)))`;

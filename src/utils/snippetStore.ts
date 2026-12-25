@@ -14,7 +14,7 @@ export const STARTER_SNIPPETS: Omit<Snippet, "id" | "createdAt">[] = [
   // Rhythm Patterns
   { title: "Kick Pattern", code: "(d1 (sqr beat))", tags: ["rhythm", "starter"] },
   { title: "Hi-Hat Pattern", code: "(d2 (sqr (fast 8 bar)))", tags: ["rhythm", "starter"] },
-  { title: "Euclidean Rhythm", code: "(d3 (euclid 5 8 bar))", tags: ["rhythm", "euclidean", "starter"] },
+  { title: "Euclidean Rhythm", code: "(d3 (euclid 8 5 bar))", tags: ["rhythm", "euclidean", "starter"] },
 
   // Modulation Shapes
   { title: "Slow LFO", code: "(a1 (sin (slow 4 bar)))", tags: ["modulation", "starter"] },
@@ -27,12 +27,12 @@ export const STARTER_SNIPPETS: Omit<Snippet, "id" | "createdAt">[] = [
 
   // Interactive Patches
   { title: "CV Speed Control", code: "(d1 (sqr (fast (scale 0 1 1 8 ain1) bar)))", tags: ["interactive", "starter"] },
-  { title: "Switch Pattern Select", code: "(d2 (if swm (euclid 7 16 bar) (euclid 3 8 bar)))", tags: ["interactive", "starter"] },
+  { title: "Switch Pattern Select", code: "(d2 (if swm (euclid 16 7 bar) (euclid 8 3 bar)))", tags: ["interactive", "starter"] },
 
   // Algebra fundamentals (Ch. 2) — the conceptual core
   { title: "Threshold to Gate", code: "(d1 (> (sin bar) 0.3))", tags: ["algebra", "rhythm", "starter"] },
   { title: "Moving Threshold", code: "(d1 (> (sin (fast 4 bar)) (sin bar)))", tags: ["algebra", "rhythm", "starter"] },
-  { title: "Inverted Pattern", code: "(d2 (- 1 (euclid 3 8 bar)))", tags: ["algebra", "rhythm", "starter"] },
+  { title: "Inverted Pattern", code: "(d2 (- 1 (euclid 8 3 bar)))", tags: ["algebra", "rhythm", "starter"] },
   { title: "Staircase 4-Step", code: "(a1 (/ (floor (* 4 bar)) 4))", tags: ["algebra", "melodic", "starter"] },
   { title: "Zero-Window Gate", code: "(a1 (* (sqr (fast 4 bar)) (sin (fast 32 bar))))", tags: ["algebra", "modulation", "starter"] },
   {
@@ -42,18 +42,18 @@ export const STARTER_SNIPPETS: Omit<Snippet, "id" | "createdAt">[] = [
   },
 
   // Rhythm & composition (Ch. 4)
-  { title: "Boolean AND Rhythm", code: "(d1 (* (euclid 3 8 bar) (euclid 5 8 bar)))", tags: ["rhythm", "composition", "starter"] },
-  { title: "Boolean XOR Rhythm", code: "(d1 (abs (- (euclid 3 8 bar) (euclid 5 8 bar))))", tags: ["rhythm", "composition", "starter"] },
+  { title: "Boolean AND Rhythm", code: "(d1 (* (euclid 8 3 bar) (euclid 8 5 bar)))", tags: ["rhythm", "composition", "starter"] },
+  { title: "Boolean XOR Rhythm", code: "(d1 (abs (- (euclid 8 3 bar) (euclid 8 5 bar))))", tags: ["rhythm", "composition", "starter"] },
   {
     title: "Phase-Shifted Canon",
-    code: "(d1 (euclid 3 8 bar))\n(d2 (euclid 3 8 (shift 0.25 bar)))",
+    code: "(d1 (euclid 8 3 bar))\n(d2 (euclid 8 3 (shift 0.25 bar)))",
     tags: ["rhythm", "composition", "starter"],
   },
   { title: "Gate Sequence", code: "(d1 (gates [1 0 1 1 0 1 0 1] 0.5 bar))", tags: ["rhythm", "starter"] },
   { title: "Trigger Sequence", code: "(a1 (trigs [9 0 5 0 7 0 3 0] 0.3 bar))", tags: ["rhythm", "melodic", "starter"] },
   {
     title: "Layered Drum Kit",
-    code: "(d1 (sqr beat))\n(d2 (sqr (fast 8 bar)))\n(d3 (euclid 3 8 bar))",
+    code: "(d1 (sqr beat))\n(d2 (sqr (fast 8 bar)))\n(d3 (euclid 8 3 bar))",
     tags: ["rhythm", "composition", "starter"],
   },
 
@@ -69,7 +69,7 @@ export const STARTER_SNIPPETS: Omit<Snippet, "id" | "createdAt">[] = [
   { title: "CV Threshold", code: "(d1 (> ain1 0.5))", tags: ["interactive", "starter"] },
   {
     title: "Toggle 3-Way Mode",
-    code: "(d1 (if (= swt 1) (euclid 5 8 bar) (if (= swt -1) (euclid 3 8 bar) (sqr beat))))",
+    code: "(d1 (if (= swt 1) (euclid 8 5 bar) (if (= swt -1) (euclid 8 3 bar) (sqr beat))))",
     tags: ["interactive", "starter"],
   },
 

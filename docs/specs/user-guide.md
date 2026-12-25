@@ -266,9 +266,9 @@ This is the conceptual heart of the guide. Each section follows the pattern: ana
 
 4.1 **Euclidean Rhythms**
 - `euclid` distributes K hits evenly across N steps
-- Basic: `(euclid 3 8 bar)` — 3 hits in 8 steps
-- With pulse width and rotation: `(euclid 3 8 0.3 2 bar)` — 30% pulse width, rotated by 2 steps
-- Playground: `(euclid 3 8 bar)`, `(euclid 5 8 bar)`, `(euclid 7 16 bar)`
+- Basic: `(euclid 8 3 bar)` — 3 hits in 8 steps
+- With pulse width and rotation: `(euclid 8 3 0.3 2 bar)` — 30% pulse width, rotated by 2 steps
+- Playground: `(euclid 8 3 bar)`, `(euclid 8 5 bar)`, `(euclid 16 7 bar)`
 - Classic patterns: 3/8, 5/8, 7/16
 - Show how offset creates canons from the same euclidean pattern
 

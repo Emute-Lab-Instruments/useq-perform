@@ -37,7 +37,7 @@ export const FullFeatured: Story = {
   render: () => (
     <div style={{ padding: '1rem', width: '400px' }}>
       <CodeMirrorEditor
-        code=";; Full editor with eval + probes\n(a1 (sine 1))\n(d1 (euclid 3 8))"
+        code=";; Full editor with eval + probes\n(a1 (sine 1))\n(d1 (euclid 8 3))"
         fontSize="13px"
       />
     </div>

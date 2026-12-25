@@ -43,7 +43,7 @@ describe("generated operator namespace reference data", () => {
   it("contains exact phasor-last Euclid grammar and no removed names", () => {
     const euclid = data.operators.find((operator) => operator.name === "euclid");
     expect(euclid?.parameters?.map((parameter) => parameter.name)).toEqual([
-      "hits", "total", "pulse-width", "rotation", "phasor",
+      "total", "hits", "pulse-width", "rotation", "phasor",
     ]);
     expect(data.operators.map((operator) => operator.name)).not.toEqual(
       expect.arrayContaining(["usin", "ucos", "osc", "tri-osc", "sqr-osc"]),

@@ -36,26 +36,27 @@ const fast = (n: number, p: number): number => frac(p * n);
 /** shift(offset, phase): phase-shift a phasor. */
 const shift = (offset: number, p: number): number => frac(p + offset);
 
-/** Euclidean rhythm: k hits spread across n steps. */
-const euclid = (k: number, n: number, p: number): number => {
-  const step = Math.floor(frac(p) * n);
-  return Math.floor(((step + 1) * k) / n) - Math.floor((step * k) / n) > 0
-    ? 1
-    : 0;
-};
-
-/** Euclidean rhythm with offset. */
-const euclidOff = (
-  k: number,
+/**
+ * Euclidean rhythm preview, mirroring the engine's `(euclid n k pw rot phasor)`:
+ * k hits across n steps, rotated right by `rot` steps, gated by pulse width.
+ */
+const euclidRot = (
   n: number,
-  off: number,
+  k: number,
+  pw: number,
+  rot: number,
   p: number,
 ): number => {
-  const step = ((Math.floor(frac(p) * n) - off) % n + n) % n;
-  return Math.floor(((step + 1) * k) / n) - Math.floor((step * k) / n) > 0
-    ? 1
-    : 0;
+  const scaled = frac(p) * n;
+  const step = Math.min(Math.floor(scaled), n - 1);
+  const rotated = (((step - Math.floor(rot)) % n) + n) % n;
+  const hit = (rotated * k) % n < k;
+  return hit && scaled - step < pw ? 1 : 0;
 };
+
+/** Euclidean rhythm preview: `(euclid n k phasor)`. */
+const euclid = (n: number, k: number, p: number): number =>
+  euclidRot(n, k, 0.5, 0, p);
 
 /** Simple from-list: pick item by phasor position. */
 const fromList = (list: number[], p: number): number => {
@@ -106,10 +107,10 @@ export const chapter4: Chapter = {
         {
           type: "playground",
           playground: {
-            code: ";; 3 hits in 8 steps\n(d1 (euclid 3 8 bar))",
+            code: ";; 3 hits in 8 steps\n(d1 (euclid 8 3 bar))",
             annotation: "The classic tresillo rhythm: 3 hits across 8 steps",
             signals: [
-              { label: "d1: euclid(3,8)", channel: "d1", fn: (p) => euclid(3, 8, p), digital: true },
+              { label: "d1: euclid 8 3", channel: "d1", fn: (p) => euclid(8, 3, p), digital: true },
             ],
             outputs: ["d1"],
           },
@@ -120,36 +121,36 @@ export const chapter4: Chapter = {
         },
         {
           type: "prose",
-          text: "Different K/N combinations produce rhythms from many musical traditions. `(euclid 5 8 bar)` is the Cuban cinquillo. `(euclid 7 16 bar)` produces a dense West African bell pattern. All from the same function, just different numbers.",
+          text: "Different N/K combinations produce rhythms from many musical traditions. `(euclid 8 5 bar)` is the Cuban cinquillo. `(euclid 16 7 bar)` produces a dense West African bell pattern. All from the same function, just different numbers.",
         },
         {
           type: "playground",
           playground: {
-            code: ";; classic patterns side by side\n(d1 (euclid 3 8 bar))\n(d2 (euclid 5 8 bar))\n(d3 (euclid 7 16 bar))",
+            code: ";; classic patterns side by side\n(d1 (euclid 8 3 bar))\n(d2 (euclid 8 5 bar))\n(d3 (euclid 16 7 bar))",
             annotation: "Three classic Euclidean rhythms",
             signals: [
-              { label: "d1: 3/8", channel: "d1", fn: (p) => euclid(3, 8, p), digital: true },
-              { label: "d2: 5/8", channel: "d2", fn: (p) => euclid(5, 8, p), digital: true },
-              { label: "d3: 7/16", channel: "d3", fn: (p) => euclid(7, 16, p), digital: true },
+              { label: "d1: 3/8", channel: "d1", fn: (p) => euclid(8, 3, p), digital: true },
+              { label: "d2: 5/8", channel: "d2", fn: (p) => euclid(8, 5, p), digital: true },
+              { label: "d3: 7/16", channel: "d3", fn: (p) => euclid(16, 7, p), digital: true },
             ],
             outputs: ["d1", "d2", "d3"],
           },
         },
         {
           type: "prose",
-          text: "`euclid` also accepts optional offset and pulse width arguments. The 5-arity form `(euclid K N offset pulseWidth phasor)` rotates the pattern by *offset* steps and sets the gate width. This lets you create canons from a single Euclidean pattern — same hits, different starting positions.",
+          text: "`euclid` also accepts optional pulse width and rotation arguments, just before the phasor. The 5-arity form `(euclid N K pulseWidth rotation phasor)` sets the gate width and rotates the pattern right by *rotation* steps. This lets you create canons from a single Euclidean pattern — same hits, different starting positions.",
         },
         {
           type: "playground",
           playground: {
-            code: ";; same pattern, offset by 2 steps, 30% pulse width\n(d1 (euclid 3 8 bar))\n(d2 (euclid 3 8 2 0.3 bar))",
+            code: ";; same pattern, rotated by 2 steps, 30% pulse width\n(d1 (euclid 8 3 bar))\n(d2 (euclid 8 3 0.3 2 bar))",
             annotation: "Offset creates a canon from the same pattern",
             signals: [
-              { label: "d1: euclid(3,8)", channel: "d1", fn: (p) => euclid(3, 8, p), digital: true },
+              { label: "d1: euclid 8 3", channel: "d1", fn: (p) => euclid(8, 3, p), digital: true },
               {
-                label: "d2: offset 2",
+                label: "d2: rotated 2, 30% width",
                 channel: "d2",
-                fn: (p) => euclidOff(3, 8, 2, p),
+                fn: (p) => euclidRot(8, 3, 0.3, 2, p),
                 digital: true,
               },
             ],
@@ -204,8 +205,8 @@ export const chapter4: Chapter = {
         {
           type: "playground",
           playground: {
-            code: `(def pat-a (euclid 3 8 bar))
-(def pat-b (euclid 5 8 bar))
+            code: `(def pat-a (euclid 8 3 bar))
+(def pat-b (euclid 8 5 bar))
 
 ;; AND: both must hit
 (d1 (* pat-a pat-b))
@@ -215,24 +216,24 @@ export const chapter4: Chapter = {
 (d3 (abs (- pat-a pat-b)))`,
             annotation: "Three rhythms from two sources via arithmetic",
             signals: [
-              { label: "euclid(3,8)", channel: "d1", fn: (p) => euclid(3, 8, p), digital: true },
-              { label: "euclid(5,8)", channel: "d2", fn: (p) => euclid(5, 8, p), digital: true },
+              { label: "euclid 8 3", channel: "d1", fn: (p) => euclid(8, 3, p), digital: true },
+              { label: "euclid 8 5", channel: "d2", fn: (p) => euclid(8, 5, p), digital: true },
               {
                 label: "AND",
                 channel: "d1",
-                fn: (p) => euclid(3, 8, p) * euclid(5, 8, p),
+                fn: (p) => euclid(8, 3, p) * euclid(8, 5, p),
                 digital: true,
               },
               {
                 label: "OR",
                 channel: "d2",
-                fn: (p) => Math.min(1, euclid(3, 8, p) + euclid(5, 8, p)),
+                fn: (p) => Math.min(1, euclid(8, 3, p) + euclid(8, 5, p)),
                 digital: true,
               },
               {
                 label: "XOR",
                 channel: "d3",
-                fn: (p) => Math.abs(euclid(3, 8, p) - euclid(5, 8, p)),
+                fn: (p) => Math.abs(euclid(8, 3, p) - euclid(8, 5, p)),
                 digital: true,
               },
             ] as VisSignal[],
@@ -241,7 +242,7 @@ export const chapter4: Chapter = {
         },
         {
           type: "try-it",
-          text: "Swap `pat-b` to `(euclid 7 16 bar)` and watch how all three derived rhythms change. Then try feeding the AND result into another boolean operation with a third pattern.",
+          text: "Swap `pat-b` to `(euclid 16 7 bar)` and watch how all three derived rhythms change. Then try feeding the AND result into another boolean operation with a third pattern.",
         },
         {
           type: "deep-dive",
@@ -465,19 +466,19 @@ export const chapter4: Chapter = {
         {
           type: "playground",
           playground: {
-            code: ";; switch toggles between two euclidean patterns\n(d2 (if swm (euclid 7 16 bar) (euclid 3 8 bar)))",
+            code: ";; switch toggles between two euclidean patterns\n(d2 (if swm (euclid 16 7 bar) (euclid 8 3 bar)))",
             annotation: "Hold the switch for the dense pattern, release for sparse",
             signals: [
               {
                 label: "d2: sparse (swm=0)",
                 channel: "d2",
-                fn: (p) => euclid(3, 8, p),
+                fn: (p) => euclid(8, 3, p),
                 digital: true,
               },
               {
                 label: "d2: dense (swm=1)",
                 channel: "d2",
-                fn: (p) => euclid(7, 16, p),
+                fn: (p) => euclid(16, 7, p),
                 digital: true,
               },
             ],
@@ -545,7 +546,7 @@ export const chapter4: Chapter = {
           type: "playground",
           playground: {
             code: `;; layer 1: base rhythm
-(def base (euclid 5 8 bar))
+(def base (euclid 8 5 bar))
 
 ;; layer 2: gated sine
 (def tone (* base (sin (fast 16 bar))))
@@ -559,21 +560,21 @@ export const chapter4: Chapter = {
             annotation: "Four layers, one clear signal chain",
             signals: [
               {
-                label: "euclid(5,8)",
+                label: "euclid 8 5",
                 channel: "a1",
-                fn: (p) => euclid(5, 8, p),
+                fn: (p) => euclid(8, 5, p),
                 digital: true,
               },
               {
                 label: "gated sine",
                 channel: "a1",
-                fn: (p) => euclid(5, 8, p) * usin(fast(16, p)),
+                fn: (p) => euclid(8, 5, p) * usin(fast(16, p)),
               },
               {
                 label: "shaped",
                 channel: "a1",
                 fn: (p) => {
-                  const gate = euclid(5, 8, p);
+                  const gate = euclid(8, 5, p);
                   const tone = gate * usin(fast(16, p));
                   const env = 1 - fast(8, p);
                   return tone * env;
@@ -599,7 +600,7 @@ export const chapter4: Chapter = {
         },
         {
           type: "prose",
-          text: "The key to reading nested ModuLisp is to start from the inside and work out. In `(a1 (* (euclid 5 8 bar) (sin (fast 16 bar))))`, start at `bar` (raw phasor), then `fast 16` (speed it up), then `sin` (shape it), then `* (euclid ...)` (gate it), then `a1` (output it). Each parenthesised layer adds one transformation.",
+          text: "The key to reading nested ModuLisp is to start from the inside and work out. In `(a1 (* (euclid 8 5 bar) (sin (fast 16 bar))))`, start at `bar` (raw phasor), then `fast 16` (speed it up), then `sin` (shape it), then `* (euclid ...)` (gate it), then `a1` (output it). Each parenthesised layer adds one transformation.",
         },
         {
           type: "try-it",

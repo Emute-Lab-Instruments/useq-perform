@@ -11,7 +11,7 @@ const SAMPLE_SNIPPETS: Snippet[] = [
   { id: 3, title: 'Decay Env',    code: '(a2 (* (- 1 (fast 4 bar)) (sqr (fast 4 bar))))',tags: ['modulation', 'envelope'], createdAt: 1_700_000_020_000 },
   { id: 4, title: 'Kick',         code: '(d1 (sqr beat))',                                tags: ['rhythm', 'starter'], createdAt: 1_700_000_030_000 },
   { id: 5, title: 'Hi-hat',       code: '(d2 (sqr (fast 8 bar)))',                        tags: ['rhythm', 'starter'], createdAt: 1_700_000_040_000 },
-  { id: 6, title: 'Euclid 5/8',   code: '(d3 (euclid 5 8 bar))',                          tags: ['rhythm', 'euclidean'], createdAt: 1_700_000_050_000 },
+  { id: 6, title: 'Euclid 5/8',   code: '(d3 (euclid 8 5 bar))',                          tags: ['rhythm', 'euclidean'], createdAt: 1_700_000_050_000 },
   { id: 7, title: 'Step seq',     code: '(a1 (from-list [0.2 0.4 0.6 0.8 0.5 0.3] bar))', tags: ['melodic'], createdAt: 1_700_000_060_000 },
   { id: 8, title: 'Smooth glide', code: '(a2 (interp [0 1 0.3 0.8 0] bar))',              tags: ['melodic'], createdAt: 1_700_000_070_000 },
 ];

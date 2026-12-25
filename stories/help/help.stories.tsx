@@ -398,7 +398,7 @@ const snippetsTabsTabs: Tab[] = [
           }}>
             <div style={{ "font-size": '0.85rem', color: '#c0c0e0', margin: '0 0 0.3rem' }}>Euclidean Gate</div>
             <div style={{ "font-family": 'monospace', "font-size": '0.7rem', color: '#606080', "white-space": 'nowrap', overflow: 'hidden', "text-overflow": 'ellipsis' }}>
-              (d1 (euclid 5 8))
+              (d1 (euclid 8 5))
             </div>
           </div>
         </div>

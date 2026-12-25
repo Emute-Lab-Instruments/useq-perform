@@ -13,7 +13,7 @@ const sampleSnippet: Snippet = {
 const starredSnippet: Snippet = {
   id: 2,
   title: 'Euclidean Rhythm',
-  code: '(d1 (euclid 5 8 (sine 2)))',
+  code: '(d1 (euclid 8 5 (sine 2)))',
   tags: ['rhythm', 'sequencing'],
   createdAt: Date.now(),
 };
