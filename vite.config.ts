@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { viteFullAppHosting } from './scripts/viteFullAppHosting.mjs';
+import { clojureModeSelectionHistoryFix } from './scripts/viteClojureModeSelectionHistoryFix.mjs';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -52,6 +53,9 @@ export default defineConfig(({ command }) => ({
     // publicDir:false. See scripts/viteFullAppHosting.mjs and Ergo
     // bug ab2f2d33. Required for VAL-HOST-001 and VAL-HOST-002.
     viteFullAppHosting(),
+    // Stops clojure-mode's selection history overflowing the stack (and the
+    // editor freezing) after many selection changes.
+    clojureModeSelectionHistoryFix(),
   ],
   build: {
     target: "es2020",
