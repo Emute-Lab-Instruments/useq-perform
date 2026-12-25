@@ -120,7 +120,7 @@ A dismissible inline banner positioned near the Connect button in the main edito
 - This means you wrap operations around a signal like layers of an onion
 - `(fast 4 bar)` — take bar, make it fast
 - `(scale 0 1 0.2 0.8 (sin bar))` — take sin of bar, scale it
-- `(fast 4 (shift 0.25 bar))` — take bar, shift it, then make it fast
+- `(fast 4 (shift 0.25 bar))` — take bar, shift it, then make it fast (the shift speeds up too: a quarter of each fast cycle)
 - Read inside-out: innermost is the raw signal, outermost is the final transform
 
 1.5 **Structural Editing** *(cross-domain: Editor skill taught in Language context)*
@@ -212,7 +212,7 @@ This is the conceptual heart of the guide. Each section follows the pattern: ana
   > Any sequence of N different expressions can be built by: (1) creating N non-overlapping window functions that are 1 during their slot and 0 elsewhere, (2) multiplying each expression by its window, (3) summing. The `from-list` function does this internally, but the explicit version reveals the mechanism — and once you see it, you can build windows of any shape, not just equal-width time slots.
 
 2.8 **Phase Shifting**
-- `shift` moves when a pattern happens within its cycle
+- `shift` moves when a pattern happens, in bars: `(shift 0.25 bar)` = `(frac (+ bar 0.25))`
 - Same pattern at different offsets = canon / round
 - Three offset copies = interlocking rhythms from one source
 - Swing and shuffle are small phase offsets

@@ -722,7 +722,7 @@ export const chapter2: Chapter = {
           type: "playground",
           playground: {
             code: "(d1 (sqr (fast 4 bar)))\n(d2 (sqr (fast 4 (shift 0.125 bar))))",
-            annotation: "Same pattern, offset by half a step",
+            annotation: "Same pattern, an eighth of a cycle earlier",
             bars: 2,
             signals: [
               {
@@ -732,9 +732,9 @@ export const chapter2: Chapter = {
                 digital: true,
               },
               {
-                label: "d2: +1/8",
+                label: "d2: +1/8 cycle",
                 channel: "d2",
-                fn: (p) => usqr(fast(4, shift(0.125, p))),
+                fn: (p) => usqr(shift(0.125, fast(4, p))),
                 digital: true,
               },
             ],
@@ -759,15 +759,15 @@ export const chapter2: Chapter = {
                 digital: true,
               },
               {
-                label: "d2: +1/8",
+                label: "d2: +1/8 cycle",
                 channel: "d2",
-                fn: (p) => usqr(fast(4, shift(0.125, p))),
+                fn: (p) => usqr(shift(0.125, fast(4, p))),
                 digital: true,
               },
               {
-                label: "d3: +1/4",
+                label: "d3: +1/4 cycle",
                 channel: "d3",
-                fn: (p) => usqr(fast(4, shift(0.25, p))),
+                fn: (p) => usqr(shift(0.25, fast(4, p))),
                 digital: true,
               },
             ],
@@ -788,7 +788,7 @@ export const chapter2: Chapter = {
           content: [
             {
               type: "prose",
-              text: "`shift` adds a constant to the phasor before wrapping: `(shift 0.25 bar)` is equivalent to `(% (+ 0.25 bar) 1)`. Because the phasor wraps, this doesn't change the pattern itself — it only changes *when* it starts. A shift of 0.5 delays by half a cycle; a shift of 0.25 delays by a quarter.",
+              text: "`shift` moves time by a number of bars: `(shift 0.25 bar)` is equivalent to `(frac (+ bar 0.25))` at any tempo. Because the phasor wraps, this doesn't change the pattern itself — it only changes *when* it happens. Positive amounts move the pattern earlier. Inside `fast`, the bar is sped up too, so `(fast 4 (shift 0.25 bar))` moves by a quarter of each fast cycle. For an offset in seconds, use `offset`.",
             },
             {
               type: "prose",

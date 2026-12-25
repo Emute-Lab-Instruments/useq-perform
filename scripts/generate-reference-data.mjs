@@ -107,6 +107,32 @@ const REFERENCE_OVERRIDES = {
     category: "waveforms",
     tags: ["waveforms", "fm", "modulation", "function-generator", "pure"],
   },
+  offset: {
+    aliases: [],
+    description:
+      "Offset time for everything inside the body by a number of seconds, so the amount means a different fraction of a bar at each tempo. Positive amounts move the pattern earlier. Use shift for an offset in bars.",
+    parameters: [
+      { name: "seconds", description: "Time offset in seconds", range: "number" },
+      { name: "body", description: "Expression whose time is offset", range: "any" },
+    ],
+    examples: ["(offset 0.1 (sin beat))", "(offset (* 0.5 beat-dur) beat) ;; half a beat"],
+  },
+  shift: {
+    description:
+      "Offset time for everything inside the body by a number of bars, at any tempo: (shift 0.25 bar) equals (frac (+ bar 0.25)). Positive amounts move the pattern earlier. Inside fast or slow the bar is the warped one, so (fast 4 (shift 0.25 bar)) shifts by a quarter of the fast cycle. Use offset for seconds.",
+    parameters: [
+      { name: "bars", description: "Time offset in bars; 0.25 is a quarter bar", range: "number" },
+      { name: "body", description: "Expression whose time is shifted", range: "any" },
+    ],
+    examples: [
+      "(shift 0.25 bar)",
+      "(euclid 8 3 (shift 0.25 bar))",
+      "(fast 4 (shift 0.25 bar)) ;; quarter of each fast cycle",
+      "(shift 1 phrase) ;; one bar later in the phrase",
+    ],
+    category: "time_warp",
+    tags: ["time_warp", "shift", "phase", "timing"],
+  },
   eu: {
     description: "Short spelling of euclid, with the same steps-first, phasor-last signature.",
     examples: ["(eu 8 3 bar)", "(eu 8 3 0.3 2 bar)"],

@@ -292,9 +292,9 @@ export const chapter1: Chapter = {
           type: "playground",
           playground: {
             code: "(fast 4 (shift 0.25 bar))",
-            annotation: "Take bar, shift it, then speed it up",
+            annotation: "Take bar, shift it, then speed it up: the shift speeds up too, to a quarter of each fast cycle",
             signals: [
-              { label: "a1", channel: "a1", fn: (p) => fast(4, shift(0.25, p)) },
+              { label: "a1", channel: "a1", fn: (p) => shift(0.25, fast(4, p)) },
             ],
           },
         },

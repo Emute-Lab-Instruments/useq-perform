@@ -223,8 +223,8 @@ export const chapter5: Chapter = {
             },
             {
               name: "shift",
-              signature: "(shift amount phasor)",
-              description: "Phase-shift a phasor (0–1 wraps)",
+              signature: "(shift bars phasor)",
+              description: "Shift time by a number of bars (0.25 = a quarter bar)",
             },
             {
               name: "bar",

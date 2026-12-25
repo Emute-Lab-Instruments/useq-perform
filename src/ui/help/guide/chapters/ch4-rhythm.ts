@@ -584,7 +584,7 @@ export const chapter4: Chapter = {
                 label: "offset copy",
                 channel: "a2",
                 fn: (p) => {
-                  const gate = euclid(5, 8, shift(0.125, p));
+                  const gate = euclid(8, 5, shift(0.125, p));
                   const tone = gate * usin(fast(16, shift(0.125, p)));
                   const env = 1 - fast(8, shift(0.125, p));
                   return tone * env;
