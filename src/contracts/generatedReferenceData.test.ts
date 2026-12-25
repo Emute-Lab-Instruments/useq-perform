@@ -40,6 +40,16 @@ describe("generated operator namespace reference data", () => {
     ]);
   });
 
+  it("documents fm with its phasor-last parameters and namespace forms", () => {
+    const fm = data.operators.find((operator) => operator.name === "fm");
+    expect(fm?.parameters?.map((parameter) => parameter.name)).toEqual([
+      "carrier", "modulator", "index", "phasor",
+    ]);
+    expect(fm?.category).toBe("waveforms");
+    const spellings = (fm?.namespace_applicability ?? []).map((entry) => entry.spelling);
+    expect(spellings).toEqual(expect.arrayContaining(["u/fm", "b/fm"]));
+  });
+
   it("contains exact phasor-last Euclid grammar and no removed names", () => {
     const euclid = data.operators.find((operator) => operator.name === "euclid");
     expect(euclid?.parameters?.map((parameter) => parameter.name)).toEqual([

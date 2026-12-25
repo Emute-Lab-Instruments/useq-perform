@@ -89,6 +89,24 @@ const REFERENCE_OVERRIDES = {
     ],
     examples: ["(euclid 8 3 bar)", "(euclid 8 3 0.3 2 bar)"],
   },
+  fm: {
+    description:
+      "Slow two-operator FM function generator (after the MEMLNaut Elysiamorfs mode). A modulator sine bends the phase of a carrier sine; both run at ratios of the driving phasor, which is last. Returns 0-1; b/fm returns -1-1. Pure: no state, so it works with fast, slow and other time warps.",
+    parameters: [
+      { name: "carrier", description: "Carrier cycles per phasor cycle; small values give slow shapes", range: "any" },
+      { name: "modulator", description: "Modulator cycles per phasor cycle", range: "any" },
+      { name: "index", description: "Modulation depth, in cycles", range: ">= 0" },
+      { name: "phasor", description: "Driving phasor; always the final argument. With non-integer ratios the shape restarts when it wraps", range: "any" },
+    ],
+    examples: [
+      "(fm 0.1 0.2 2 bar)",
+      "(fm 0.125 0.25 4 (fast 2 bar))",
+      "(fm 0.1 0.2 2 (frac (+ (fast 2 bar) 0.25))) ;; quarter-cycle phase offset",
+      "(b/fm 1 2 1.5 phrase)",
+    ],
+    category: "waveforms",
+    tags: ["waveforms", "fm", "modulation", "function-generator", "pure"],
+  },
   eu: {
     description: "Short spelling of euclid, with the same steps-first, phasor-last signature.",
     examples: ["(eu 8 3 bar)", "(eu 8 3 0.3 2 bar)"],

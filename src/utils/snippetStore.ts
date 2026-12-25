@@ -19,6 +19,17 @@ export const STARTER_SNIPPETS: Omit<Snippet, "id" | "createdAt">[] = [
   // Modulation Shapes
   { title: "Slow LFO", code: "(a1 (sin (slow 4 bar)))", tags: ["modulation", "starter"] },
   { title: "Tremolo", code: "(a1 (* (sin (fast 8 bar)) (tri bar)))", tags: ["modulation", "starter"] },
+  { title: "Slow FM Shape", code: "(a1 (fm 0.1 0.2 2 bar))", tags: ["modulation", "fm", "starter"] },
+  {
+    title: "Elysiamorfs FM Bank",
+    code:
+      ";; four slow FM generators: (fm carrier modulator index phasor)\n" +
+      "(a1 (fm 0.1 0.2 2 bar))\n" +
+      "(a2 (fm 0.125 0.25 4 (fast 2 bar)))\n" +
+      "(a3 (fm 0.05 0.15 1 (frac (+ (fast 3 bar) 0.25))))\n" +
+      "(a4 (fm 0.08 0.06 3 (frac (+ (fast 4 bar) 0.5))))",
+    tags: ["modulation", "fm", "composition", "starter"],
+  },
   { title: "Decay Envelope", code: "(a2 (* (- 1 (fast 4 bar)) (sqr (fast 4 bar))))", tags: ["modulation", "envelope", "starter"] },
 
   // Melodic Sequences
