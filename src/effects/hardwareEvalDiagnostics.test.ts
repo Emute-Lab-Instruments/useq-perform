@@ -72,7 +72,7 @@ const mockPushDiagnostics = vi.hoisted(() => vi.fn());
 const mockClearDiagnosticsForRange = vi.hoisted(() => vi.fn());
 
 vi.mock("@nextjournal/clojure-mode/extensions/eval-region", () => ({
-  top_level_string: () => "(a1 bad)",
+  top_level_string: (state: { doc: { toString(): string } }) => state.doc.toString(),
 }));
 
 vi.mock("../runtime/activeWasmRuntimePort.ts", () => ({
@@ -149,6 +149,9 @@ vi.mock("./hardwareBindingDispatcher.ts", () => ({
 
 const { evaluate } = await import("./editorEvaluation.ts");
 const { resyncLiveSlotIndexAfterEval } = await import("./liveEditRuntime.ts");
+const { post } = await import("../utils/consoleStore.ts");
+const { markOutputRunning } = await import("../utils/outputHealthStore.ts");
+const { dispatchInlineResult } = await import("../editors/extensions/inlineResults.ts");
 
 function createView(doc: string): EditorView {
   return new EditorView({
@@ -280,5 +283,52 @@ describe("[CF2] hardware eval diagnostics drive inline lint", () => {
     await flushMicrotasks();
 
     expect(resyncLiveSlotIndexAfterEval).toHaveBeenCalledOnce();
+  });
+
+  // code-evaluation.md §1.2: the module is authoritative. Code only the
+  // module understands (expander outputs a9+ in VCV Rack) must not be
+  // reported as an error because the WASM shadow rejects it.
+  it("ignores a WASM shadow error when the module accepts the code", async () => {
+    view = createView("(a9 (sin bar))");
+    view.dispatch({ selection: { anchor: 1 } });
+    mockEvalCodeWithDiagnostics.mockResolvedValueOnce({
+      result: "{error}",
+      diagnostics: [{ start: 1, end: 3, severity: "error", message: "unknown name a9" }],
+    });
+    sendResponseRef.current = { success: true, diagnostics: [] };
+
+    evaluate(view, "toplevel");
+    await flushMicrotasks();
+
+    expect(post).not.toHaveBeenCalledWith(expect.stringContaining("a9"), "error");
+    expect(dispatchInlineResult).not.toHaveBeenCalledWith(
+      expect.anything(), expect.anything(), expect.anything(), true,
+    );
+    expect(mockPushDiagnostics.mock.calls.some(
+      (c) => Array.isArray(c[1]) && c[1].length > 0,
+    )).toBe(false);
+    expect(markOutputRunning).toHaveBeenCalledWith("a9");
+    // The module's verdict is shown in place of the shadow's.
+    expect(dispatchInlineResult).toHaveBeenCalledWith(
+      expect.anything(), "ok", expect.anything(), false,
+    );
+  });
+
+  it("does not mark outputs running when the module rejects the code", async () => {
+    view = createView("(a9 bad)");
+    view.dispatch({ selection: { anchor: 1 } });
+    sendResponseRef.current = {
+      success: false,
+      diagnostics: [{ start: 4, end: 7, severity: "error", message: "bad" }],
+    };
+
+    evaluate(view, "toplevel");
+    await flushMicrotasks();
+
+    expect(markOutputRunning).not.toHaveBeenCalled();
+    expect(post).toHaveBeenCalledWith("bad", "error");
+    expect(dispatchInlineResult).toHaveBeenCalledWith(
+      expect.anything(), "bad", expect.anything(), true,
+    );
   });
 });

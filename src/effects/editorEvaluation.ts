@@ -15,6 +15,7 @@ import {
   dispatchRuntimeCodeEvaluation,
   type RuntimeCodeEvaluationResult,
   type WasmCodeEvaluation,
+  type HardwareCodeEvaluation,
 } from "../runtime/runtimeCodeEvaluation.ts";
 import {
   discoverSlotsAfterEval,
@@ -67,8 +68,10 @@ import { captureDocumentSnapshot } from "../editors/documentSession.ts";
 /**
  * Match output assignment forms like `(a1 ...)`, `(d3 ...)`, `(s2 ...)`.
  * Captures the output name (e.g. "a1", "d3") from the head of a list form.
+ * Numbers past 8 are accepted: expander modules (uSEQ-Mini8o in VCV Rack)
+ * add outputs a9 and up, which only the connected module can compile.
  */
-const OUTPUT_ASSIGNMENT_PATTERN = /\(\s*([ads][1-8])\b/g;
+const OUTPUT_ASSIGNMENT_PATTERN = /\(\s*([ads][1-9]\d*)\b/g;
 
 /** Extract all output names assigned in a code string. */
 function detectOutputAssignments(code: string): string[] {
@@ -213,7 +216,23 @@ function buildPayloadFromState(
 const viewEvalSeq = new WeakMap<EditorView, number>();
 type WasmEvaluationWithAuthority = WasmCodeEvaluation & {
   diagnosticAuthority: RuntimeCodeEvaluationResult["diagnosticAuthority"];
+  /** The module's response when it is the diagnostic authority. */
+  hardwareValue?: HardwareCodeEvaluation;
 };
+
+/** True when the module rejected the code (failure or any error diagnostic). */
+function hardwareRejected(response: HardwareCodeEvaluation): boolean {
+  return response.success === false
+    || (response.diagnostics ?? []).some((d) => d.severity === "error");
+}
+
+/** Console text for an error diagnostic: message, suggestion, example. */
+function formatErrorForConsole(d: UseqDiagnostic): string {
+  const parts = [d.message];
+  if (d.suggestion) parts.push(d.suggestion);
+  if (d.example) parts.push(`Example: ${d.example}`);
+  return parts.join("\n");
+}
 
 function nextEvalSeq(view: EditorView): number {
   const next = (viewEvalSeq.get(view) ?? 0) + 1;
@@ -350,7 +369,15 @@ function evalWasm(
           : trimmed;
       const failed = hasRemappedErrors || trimmed === "{error}" || /^Error:/i.test(trimmed);
 
-      if (!opts.isPreview) {
+      // code-evaluation.md §1.2: a fulfilled hardware response is
+      // authoritative for output health and diagnostics. The WASM shadow
+      // can reject code the module accepts (e.g. expander outputs a9+), so
+      // its errors must not reach the console, the inline result or output
+      // health; the hardware leg reports those (json-protocol console line,
+      // applyAuthoritativeHardwareDiagnostics).
+      const wasmAuthoritative = wasmResult.diagnosticAuthority !== "hardware";
+
+      if (!opts.isPreview && wasmAuthoritative) {
         // MAIN §2.1: a failed eval must surface BOTH an inline diagnostic
         // and a console message; the inline path above shows the diagnostic
         // in-editor, so mirror the first error onto the console — the
@@ -364,20 +391,19 @@ function evalWasm(
           const firstError =
             remappedDiagnostics.find((d) => d.severity === "error") ??
             remappedDiagnostics[0];
-          const parts = [firstError.message];
-          if (firstError.suggestion) parts.push(firstError.suggestion);
-          if (firstError.example) parts.push(`Example: ${firstError.example}`);
-          post(parts.join("\n"), "error");
+          post(formatErrorForConsole(firstError), "error");
         } else if (/^Error:/i.test(trimmed)) {
           post(trimmed, "error");
         }
 
-        const assignedOutputs = detectOutputAssignments(wasmCode);
-        for (const outputName of assignedOutputs) {
-          if (!failed) {
+        if (!failed) {
+          for (const outputName of detectOutputAssignments(wasmCode)) {
             markOutputRunning(outputName);
           }
         }
+      }
+
+      if (!opts.isPreview) {
 
         // After successful eval, discover live-edit slots allocated by WASM.
         // Fire-and-forget: slot discovery is non-blocking and non-critical.
@@ -455,8 +481,20 @@ function evalWasm(
         }
       }
 
-      if (opts.isPreview) {
-        return { text: displayText, isError, pos: evalPos };
+      const hw = wasmResult.hardwareValue;
+      if (!opts.isPreview && !wasmAuthoritative && hw) {
+        // The module's verdict replaces the shadow's wherever they differ.
+        if (hardwareRejected(hw)) {
+          const firstError = (hw.diagnostics ?? []).find((d) => d.severity === "error");
+          const message = firstError?.message
+            ?? (hw.error || hw.result || "Evaluation failed");
+          post(firstError ? formatErrorForConsole(firstError) : message, "error");
+          return { text: message, isError: true, pos: evalPos };
+        }
+        if (failed) {
+          // Code only the module understands (e.g. expander outputs a9+).
+          return { text: hw.result?.trim() || "ok", isError: false, pos: evalPos };
+        }
       }
 
       return { text: displayText, isError, pos: evalPos };
@@ -484,7 +522,14 @@ function wasmOutcome(
   return evaluation.then((result) => {
     if (!result.wasm) return null;
     if (result.wasm.status === "rejected") throw result.wasm.error;
-    return { ...result.wasm.value, diagnosticAuthority: result.diagnosticAuthority };
+    return {
+      ...result.wasm.value,
+      diagnosticAuthority: result.diagnosticAuthority,
+      hardwareValue: result.diagnosticAuthority === "hardware"
+        && result.hardware?.status === "fulfilled"
+        ? result.hardware.value
+        : undefined,
+    };
   });
 }
 
@@ -494,7 +539,8 @@ function applyAuthoritativeHardwareDiagnostics(
   docOffset: number,
   rangeFrom: number,
   rangeTo: number,
-  sourceMap?: EvalPayload["sourceMap"],
+  sourceMap: EvalPayload["sourceMap"] | undefined,
+  code: string,
 ): void {
   const seq = view ? viewEvalSeq.get(view) : undefined;
   void evaluation.then((result) => {
@@ -505,6 +551,11 @@ function applyAuthoritativeHardwareDiagnostics(
       // A hardware-only eval still reallocates device input slots. Invalidate
       // any index map left from a prior WASM/both session before later scrubs.
       resyncLiveSlotIndexAfterEval();
+    }
+    if (!hardwareRejected(result.hardware.value)) {
+      for (const outputName of detectOutputAssignments(code)) {
+        markOutputRunning(outputName);
+      }
     }
     applyHardwareDiagnostics(
       view,
@@ -715,6 +766,7 @@ export function evaluate(view: EditorView, strategy: EvalStrategy): boolean {
           sel.from,
           sel.to,
           payload.sourceMap,
+          payload.runtimeCode,
         );
         return true;
       }
@@ -859,6 +911,7 @@ function evaluateToplevel(ctx: EvalContext, prefix: string): boolean {
     range?.from ?? 0,
     range?.to ?? state.doc.length,
     payload.sourceMap,
+    rawRuntimeCode,
   );
 
   return true;
